@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 測試頁面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .result { margin-top: 10px; padding: 10px; background: #f5f5f5; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>運動訓練 API 測試</h1>
+
+    <div class="test-section">
+        <h3>1. 測試運動類型 API</h3>
+        <button onclick="testExerciseTypes()">獲取運動類型</button>
+        <div id="result1" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. 測試訓練會話 API</h3>
+        <button onclick="testExerciseSessions()">獲取訓練會話</button>
+        <div id="result2" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. 測試重複記錄 API</h3>
+        <input type="number" id="sessionId" placeholder="輸入會話ID" value="2">
+        <button onclick="testExerciseRepetitions()">獲取重複記錄</button>
+        <div id="result3" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>4. 測試搜索 API</h3>
+        <input type="number" id="exerciseTypeId" placeholder="運動類型ID" value="1">
+        <input type="date" id="dateFrom" placeholder="開始日期">
+        <input type="date" id="dateTo" placeholder="結束日期">
+        <button onclick="testSearchSessions()">搜索會話</button>
+        <div id="result4" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = './api.php';
+
+        function testExerciseTypes() {
+            fetch(API_BASE + '?action=get_exercise_types')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('result1').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    document.getElementById('result1').textContent = '錯誤: ' + error.message;
+                });
+        }
+
+        function testExerciseSessions() {
+            fetch(API_BASE + '?action=get_exercise_sessions')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('result2').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    document.getElementById('result2').textContent = '錯誤: ' + error.message;
+                });
+        }
+
+        function testExerciseRepetitions() {
+            const sessionId = document.getElementById('sessionId').value;
+            fetch(API_BASE + '?action=get_exercise_repetitions&session_id=' + sessionId)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('result3').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    document.getElementById('result3').textContent = '錯誤: ' + error.message;
+                });
+        }
+
+        function testSearchSessions() {
+            const exerciseTypeId = document.getElementById('exerciseTypeId').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            
+            let url = API_BASE + '?action=search_sessions';
+            if (exerciseTypeId) url += '&exercise_type_id=' + exerciseTypeId;
+            if (dateFrom) url += '&date_from=' + dateFrom;
+            if (dateTo) url += '&date_to=' + dateTo;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('result4').textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    document.getElementById('result4').textContent = '錯誤: ' + error.message;
+                });
+        }
+    </script>
+</body>
+</html>
